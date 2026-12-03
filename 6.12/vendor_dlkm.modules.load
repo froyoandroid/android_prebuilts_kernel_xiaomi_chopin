@@ -135,8 +135,8 @@ adsp-v1.ko
 audio_ipi.ko
 # chopin: 2x Cirrus CS35L41 on i2c6 (upstream ASoC driver) in the slot of
 # lyriq amp aw882xx. cs_dsp and snd-soc-wm-adsp are its Kconfig deps.
-# TODO(gki): CONFIG_SND_SOC_CS35L41_I2C is not set in any 6.12 config and no
-# 6.12 kleaf list packages these modules yet; DT still uses stock bindings.
+# Enabled and packaged for mt6893 in kdm 5b344c540fa7; DT in upstream binding
+# (9ad1a940b1bc, cirrus,subsystem-id 1cc901c85909). Hark, 2026-12-03.
 cs_dsp.ko
 snd-soc-wm-adsp.ko
 snd-soc-cs35l41-lib.ko
@@ -149,6 +149,8 @@ snd-soc-mt6885-afe.ko
 snd-soc-mt6359.ko
 snd-soc-audiodsp-common.ko
 mtk-soc-offload-common.ko
+# GPIO27 top-speaker/receiver mux (simple-audio-mux, kdm 2b1d0b32f33f).
+snd-soc-simple-mux.ko
 mt6885-mt6359p.ko
 mainaf.ko
 main2af.ko
