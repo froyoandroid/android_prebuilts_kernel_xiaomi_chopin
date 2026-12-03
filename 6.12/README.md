@@ -60,9 +60,12 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
      ledtrig-backlight-drm
    - vendor_dlkm: mali_kbase/mali_mgm/mali_prot_alloc _mt6893_r49 (Mali r49p1
      glue not in 6.12), fmradio_drv_connac2x, bt_drv_6893, gz_* (6 GenieZone
-     modules), mtk_fpsgo (6.12: mtk_fpsgo_v3 / mtk_fpsgo_v8), snd-soc-mt6885-afe,
+     modules), snd-soc-mt6885-afe,
      mt6885-mt6359p, mtk-vcodec-dec-v2, mtk-vcodec-enc-v2
    - system_dlkm: diag
+   - fixed 2026-12-03: lyriq mtk_fpsgo is mtk_fpsgo_v8 on 6.12 (fpsgo_v8,
+     linked against DRM v2 mediatek-drm per frye); its ko_deps
+     mtk_perf_ioctl_magt, irq_monitor, cpuqos_v3 are in no list yet.
    - only in a commented-out mgk_64.bzl line: mtk_cm_mgr_mt6893
    - all clk-mt6893-* platform entries in 6.12 mgk_64.bzl are commented out
      (red flag from the MT6360 kleaf audit); the list entries stay.

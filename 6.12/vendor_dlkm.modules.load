@@ -117,7 +117,12 @@ powerhal_cpu_ctrl.ko
 touch_boost.ko
 mtk_ioctl_touch_boost.ko
 mtk_ioctl_powerhal.ko
-mtk_fpsgo.ko
+# chopin: fpsgo is fpsgo_v8 on 6.12 (lyriq 6.6 had only fpsgo_v3, built as
+# mtk_fpsgo); v8 is the one fpsgo_cus and mtk_perf_ioctl_magt build against.
+# Links against DRM v2 mediatek-drm (frye, 2026-12-03).
+# TODO(gki): its ko_deps mtk_perf_ioctl_magt, irq_monitor and cpuqos_v3 are
+# in no list yet; add them before it once a build shows they are packaged.
+mtk_fpsgo_v8.ko
 frs.ko
 adsp.ko
 adsp-v1.ko
