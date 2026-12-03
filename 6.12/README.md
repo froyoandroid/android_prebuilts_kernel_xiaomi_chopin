@@ -31,7 +31,8 @@ goes to /vendor/lib/modules.
   (`~/chopin/research-6.12/gki-draft/*.lyriq-filtered`), and Moto amp
   snd-soc-aw882xx removed.
 - Lyriq board chips replaced or dropped: wl2864c-regulator -> wl2866d (same
-  slot); fsa4480-i2c dropped (TODO comment, chopin uses et7480).
+  slot); fsa4480-i2c dropped (TODO comment, chopin uses et7480); lyriq's
+  fusb304 and ptn36241g type-C muxes dropped (2026-12-03, item 4 below).
 - Chopin modules already ported on kernel_device_modules-6.12 `gki-porting`
   (uncompiled), with .ko names from the BUILD.bazel targets that
   `kernel/kleaf/mgk_64.bzl` lists for mt6893:
@@ -85,7 +86,10 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
    no kleaf list packages it; the stock DT node still uses downstream
    properties. Machine-driver link and DSP firmware load UNVERIFIED.
 3. **et7480** audio switch: module name and list UNVERIFIED.
-4. **fusb304 / ptn36241g:** chopin stock enables neither; kept from lyriq.
+4. **fusb304 / ptn36241g (decided 2026-12-03, Hark):** removed from every
+   list. Stock enables neither (no node in the stock DTB or dtbo, no config
+   symbol in stock 4.14 or 4.19 chopin_defconfig) and the chopin 6.12 DT has
+   no node, so they would load without binding anything.
 5. **Recovery touch (decided 2026-12-03, Hark):** nt36672c_spi is in the
    recovery list (after its ko_deps mtk_disp_notify, mtk_panel_ext,
    mediatek-drm) and stays in vendor_dlkm for normal boot. The IC has no

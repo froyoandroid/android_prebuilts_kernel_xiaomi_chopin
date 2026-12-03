@@ -171,10 +171,6 @@ mux_switch.ko
 # TODO(gki): lyriq fsa4480-i2c dropped (lyriq board USB-C audio switch, no
 # 6.12 target). chopin has an et7480 audio switch (6.12 sound/soc/codecs/et7480);
 # its module name and list are UNVERIFIED.
-# TODO(gki): stock chopin enables neither fusb304 nor ptn36241g (overlay v1
-# audit); kept from lyriq as MTK platform modules, removal is frye's call.
-fusb304.ko
-ptn36241g.ko
 adapter_class.ko
 charger_class.ko
 mtk_charger_algorithm_class.ko
