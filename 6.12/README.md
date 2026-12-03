@@ -36,7 +36,9 @@ goes to /vendor/lib/modules.
   (uncompiled), with .ko names from the BUILD.bazel targets that
   `kernel/kleaf/mgk_64.bzl` lists for mt6893:
   - vendor_ramdisk (+ recovery): wl2866d, mt6360-core-cfg (right after
-    mt6360-core), leds-lm36273, panel-k10a-dsc-vdo. mt6360-core,
+    mt6360-core), leds-lm36273, panel-k10a-dsc-vdo. Recovery only:
+    nt36672c_spi right after mediatek-drm (touch recovery UI, Hark decision
+    2026-12-03). mt6360-core,
     mt6360-regulator, mt6360-adc, mt6360_pmu_chg, tcpc_mt6360 were already in
     the lyriq base at the right place (docs/2026-12-02-mt6360-kleaf-modules-6.12.md).
   - vendor_dlkm: leds-mt6360 (lyriq base), extdev_io_class + mt6360-dbg,
@@ -84,7 +86,14 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
    properties. Machine-driver link and DSP firmware load UNVERIFIED.
 3. **et7480** audio switch: module name and list UNVERIFIED.
 4. **fusb304 / ptn36241g:** chopin stock enables neither; kept from lyriq.
-5. **Recovery touch:** nt36672c_spi is vendor_dlkm only.
+5. **Recovery touch (decided 2026-12-03, Hark):** nt36672c_spi is in the
+   recovery list (after its ko_deps mtk_disp_notify, mtk_panel_ext,
+   mediatek-drm) and stays in vendor_dlkm for normal boot. The IC has no
+   flash: the driver downloads novatek_nt36672c_k10a_fw01.bin or _fw02.bin
+   (DT novatek,fw-name per panel) on every probe and resume, so both files
+   are copied to vendor_ramdisk /lib/firmware (device/xiaomi/chopin
+   device.mk). mp01/mp02 (self-test only) and the debug FW names are not.
+   Recovery touch still needs the xiaomi_touch dependency once ported (TODO).
 6. **Not ported (TODO(port)):** bq2597x x2, bq27z561, xmusb350
    (vendor_ramdisk); xiaomi_touch, fpc1022_tee, gf_spi, aw8697, st21nfc, st54,
    sensors (vendor_dlkm). Camera sensors ov64b40 / ov16a1q go inside

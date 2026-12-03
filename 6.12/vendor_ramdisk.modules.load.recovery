@@ -147,6 +147,12 @@ leds-lm36273.ko
 panel-k10a-dsc-vdo.ko
 mtk-afe-external.ko
 mediatek-drm.ko
+# chopin: Novatek NT36672C SPI touch for the touch-driven recovery UI (Hark
+# decision 2026-12-03). ko_deps mtk_disp_notify, mtk_panel_ext, mediatek-drm and
+# the spi-mt65xx controller are loaded above. Normal boot loads it from
+# vendor_dlkm only (it is not in the first-stage list), so it never loads twice.
+# Firmware: vendor_ramdisk /lib/firmware (device/xiaomi/chopin device.mk).
+nt36672c_spi.ko
 cmdq_helper_inf.ko
 mtk_battery_oc_throttling.ko
 mtk_low_battery_throttling.ko
@@ -194,5 +200,3 @@ sec.ko
 # TODO(port): bq2597x (charge pump x2), not ported to 6.12 yet
 # TODO(port): bq27z561 (fuel gauge), not ported to 6.12 yet
 # TODO(port): xmusb350 (USB charger detect), not ported to 6.12 yet
-# TODO(gki): recovery touch (nt36672c_spi is in vendor_dlkm only); decide
-# whether recovery needs touch in vendor_boot.
