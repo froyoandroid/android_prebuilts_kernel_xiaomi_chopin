@@ -64,8 +64,18 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
      mt6885-mt6359p, mtk-vcodec-dec-v2, mtk-vcodec-enc-v2
    - system_dlkm: diag
    - fixed 2026-12-03: lyriq mtk_fpsgo is mtk_fpsgo_v8 on 6.12 (fpsgo_v8,
-     linked against DRM v2 mediatek-drm per frye); its ko_deps
-     mtk_perf_ioctl_magt, irq_monitor, cpuqos_v3 are in no list yet.
+     linked against DRM v2 mediatek-drm per frye); its ko_deps cpuqos_v3 and
+     mtk_perf_ioctl_magt were added before it (audit 2026-12-03). Its ko_dep
+     irq_monitor is packaged only on eng/userdebug kernels (mgk_64.bzl
+     eng/userdebug device lists): open item for frye.
+   - build target exists in 6.12 but mgk_64.bzl does not package it for
+     mt6893 (audit 2026-12-03): mmqos-mt6893, slbc_mt6893 (vendor_ramdisk),
+     mdp_drv_mt6893 (vendor_dlkm; only a commented-out legacy line).
+   - GKI-tree objects with no entry in kernel-6.12 modules.bzl, built only if
+     the mt6893 config makes them modules (UNVERIFIED until a build):
+     kfifo_buf, industrialio-triggered-buffer, drm_dma_helper,
+     drm_display_helper, reboot-mode, syscon-reboot-mode, cfg80211,
+     mac80211, snd-soc-mt6359, v4l2-flash-led-class.
    - only in a commented-out mgk_64.bzl line: mtk_cm_mgr_mt6893
    - all clk-mt6893-* platform entries in 6.12 mgk_64.bzl are commented out
      (red flag from the MT6360 kleaf audit); the list entries stay.
