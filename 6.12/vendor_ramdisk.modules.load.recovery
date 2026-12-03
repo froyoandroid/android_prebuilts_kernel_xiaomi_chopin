@@ -141,8 +141,11 @@ mtk_sync.ko
 mtk_panel_ext.ko
 drm_dma_helper.ko
 drm_display_helper.ko
-# chopin: LM36273 backlight/LCD bias, then the k10a DSC video panels
-# (same slot as the lyriq panels: after mtk_panel_ext, before mediatek-drm)
+# chopin: LM36273 backlight/LCD bias, then the k10a DSC video panels, in the
+# lyriq panel slot after mtk_panel_ext. The panel module imports mediatek-drm
+# symbols (kdm panel/BUILD.bazel ko_deps), so modprobe loads mediatek-drm
+# first through modules.dep; the DSI probe then defers until the panel
+# registers. The line order below does not mean the panel loads first.
 leds-lm36273.ko
 panel-k10a-dsc-vdo.ko
 mtk-afe-external.ko
