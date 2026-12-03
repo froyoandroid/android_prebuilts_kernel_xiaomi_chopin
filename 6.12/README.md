@@ -1,0 +1,79 @@
+# chopin GKI 6.12 prebuilts
+
+Status: **load lists only. No binaries yet.** Image.gz, the dtb, dtbo.img, the
+`*.ko` files and kernel-uapi-headers.tar.gz are pending a 6.12 kernel build
+(none has run; frye's no-build rule, 2026-12-02). Until they land here, a ROM
+build that points at this directory cannot work.
+
+The 4.19 prebuilts in the repo root (kernel, dtb.img, dtbo.img,
+kernel-headers/, vendor-modules/) are untouched and stay until frye switches.
+
+## Expected content (lyriq-kernels/6.6 layout)
+
+| File | Goes to |
+| --- | --- |
+| Image.gz | boot.img (GKI kernel, gzip only: chopin LK) |
+| *.dtb (SoC dtb, kernel_device_modules-6.12) | vendor_boot (BOARD_PREBUILT_DTBIMAGE_DIR) |
+| dtbo.img (chopin board overlay) | dtbo |
+| *.ko | per the lists below |
+| kernel-uapi-headers.tar.gz | TARGET_PREBUILT_KERNEL_HEADERS |
+| vendor_ramdisk.modules.load | vendor_boot ramdisk, loaded by first-stage init (boot-critical) |
+| vendor_ramdisk.modules.load.recovery | vendor_boot ramdisk, recovery |
+| vendor_dlkm.modules.load | vendor_dlkm, loaded by init.insmod.sh |
+| system_dlkm.modules.load | system_dlkm (GKI modules), loaded by init.insmod.sh |
+
+Module layout decided by frye 2026-12-03 07:43 (ACK/GKI, as lyriq). Nothing
+goes to /vendor/lib/modules.
+
+## How the lists were made
+
+- Base: lyriq 6.6 lists with Moto board modules removed
+  (`~/chopin/research-6.12/gki-draft/*.lyriq-filtered`), and Moto amp
+  snd-soc-aw882xx removed.
+- Lyriq board chips replaced or dropped: wl2864c-regulator -> wl2866d (same
+  slot); fsa4480-i2c dropped (TODO comment, chopin uses et7480).
+- Chopin modules already ported on kernel_device_modules-6.12 `gki-porting`
+  (uncompiled), with .ko names from the BUILD.bazel targets that
+  `kernel/kleaf/mgk_64.bzl` lists for mt6893:
+  - vendor_ramdisk (+ recovery): wl2866d, mt6360-core-cfg (right after
+    mt6360-core), leds-lm36273, panel-k10a-dsc-vdo. mt6360-core,
+    mt6360-regulator, mt6360-adc, mt6360_pmu_chg, tcpc_mt6360 were already in
+    the lyriq base at the right place (docs/2026-12-02-mt6360-kleaf-modules-6.12.md).
+  - vendor_dlkm: leds-mt6360 (lyriq base), extdev_io_class + mt6360-dbg,
+    nt36672c_spi, cs_dsp + snd-soc-wm-adsp + snd-soc-cs35l41-lib +
+    snd-soc-cs35l41 + snd-soc-cs35l41-i2c.
+- Not-yet-ported drivers are `# TODO(port):` comment lines only.
+
+Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
+`.ko`. So a comment must never contain a word ending in `.ko`.
+
+## Open items (TODO / UNVERIFIED)
+
+1. **Names not matched to 6.12.** Every name was checked against the 6.12
+   trees (`~/chopin/research-6.12/gki-draft/audit_names.py`, results in
+   `name-audit-6.12.json` / `.txt` there). "Found" only means the name exists
+   somewhere in mgk_64.bzl / a BUILD.bazel / modules.bzl, not that mt6893
+   packages it. Not found anywhere in 6.12 (lyriq 6.6 names, kept as they are
+   until a build shows the real ones):
+   - vendor_ramdisk: pinctrl-mt6885 (6.12 mt6893 uses pinctrl-mt6893),
+     mtk-scpsys-mt6893, device-apc-mt6893, cmdq-platform-mt6893,
+     ledtrig-backlight-drm
+   - vendor_dlkm: mali_kbase/mali_mgm/mali_prot_alloc _mt6893_r49 (Mali r49p1
+     glue not in 6.12), fmradio_drv_connac2x, bt_drv_6893, gz_* (6 GenieZone
+     modules), mtk_fpsgo (6.12: mtk_fpsgo_v3 / mtk_fpsgo_v8), snd-soc-mt6885-afe,
+     mt6885-mt6359p, mtk-vcodec-dec-v2, mtk-vcodec-enc-v2
+   - system_dlkm: diag
+   - only in a commented-out mgk_64.bzl line: mtk_cm_mgr_mt6893
+   - all clk-mt6893-* platform entries in 6.12 mgk_64.bzl are commented out
+     (red flag from the MT6360 kleaf audit); the list entries stay.
+2. **cs35l41:** CONFIG_SND_SOC_CS35L41_I2C is not set in any 6.12 config and
+   no kleaf list packages it; the stock DT node still uses downstream
+   properties. Machine-driver link and DSP firmware load UNVERIFIED.
+3. **et7480** audio switch: module name and list UNVERIFIED.
+4. **fusb304 / ptn36241g:** chopin stock enables neither; kept from lyriq.
+5. **Recovery touch:** nt36672c_spi is vendor_dlkm only.
+6. **Not ported (TODO(port)):** bq2597x x2, bq27z561, xmusb350
+   (vendor_ramdisk); xiaomi_touch, fpc1022_tee, gf_spi, aw8697, st21nfc, st54,
+   sensors (vendor_dlkm). Camera sensors ov64b40 / ov16a1q go inside
+   imgsensor_isp6s, not as their own module.
+7. vendor_boot 64 MiB and super-group fit: measure after the first build.
