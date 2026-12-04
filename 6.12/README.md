@@ -1,7 +1,7 @@
 # chopin GKI 6.12 prebuilts
 
-Status: **load lists only. No binaries yet.** Image.gz, the dtb, dtbo.img, the
-`*.ko` files and kernel-uapi-headers.tar.gz are pending a 6.12 kernel build
+Status: **load lists only. No binaries yet.** Image.gz, mt6893.dtb, dtbo.img,
+the `*.ko` files and kernel-uapi-headers.tar.gz are pending a 6.12 kernel build
 (none has run; frye's no-build rule, 2026-12-02). Until they land here, a ROM
 build that points at this directory cannot work.
 
@@ -13,8 +13,8 @@ kernel-headers/, vendor-modules/) are untouched and stay until frye switches.
 | File | Goes to |
 | --- | --- |
 | Image.gz | boot.img (GKI kernel, gzip only: chopin LK) |
-| *.dtb (SoC dtb, kernel_device_modules-6.12) | vendor_boot (BOARD_PREBUILT_DTBIMAGE_DIR) |
-| dtbo.img (chopin board overlay) | dtbo |
+| mt6893.dtb (SoC base dtb, kernel_device_modules-6.12; the only .dtb here) | vendor_boot (BOARD_PREBUILT_DTBIMAGE_DIR) |
+| dtbo.img (chopin board overlay, DT table, 1 entry id 0) | dtbo (BOARD_PREBUILT_DTBOIMAGE) |
 | *.ko | per the lists below |
 | kernel-uapi-headers.tar.gz | TARGET_PREBUILT_KERNEL_HEADERS |
 | vendor_ramdisk.modules.load | vendor_boot ramdisk, loaded by first-stage init (boot-critical) |
@@ -24,6 +24,43 @@ kernel-headers/, vendor-modules/) are untouched and stay until frye switches.
 
 Module layout decided by frye 2026-12-03 07:43 (ACK/GKI, as lyriq). Nothing
 goes to /vendor/lib/modules.
+
+## DTB and dtbo.img (Hark decision 2026-12-05)
+
+Exactly two DT files go here, both produced from kernel_device_modules-6.12
+`gki-porting` (see `docs/2026-12-04-mt6893-base-dtb-packaging-6.12.md` in the
+chopin workspace):
+
+- `mt6893.dtb`: the SoC base DTB with `__symbols__` (`DTC_FLAGS += -@`).
+  kleaf builds it: kdm `arch/arm64/boot/dts/mediatek/Makefile` lists
+  `mt6893.dtb`, `arch/arm64/boot/dts/BUILD.bazel` defines the `mtk_dt`
+  dtstree, and `define_mgk(dtb_files = [...])` in kdm `BUILD.bazel` asks
+  for it. That needs the xiaomi-klee-devs bazel_mgk_rules
+  (bsp-klee-c-oss, dtb_files support); MTK's own 6.12 rules build no DTBs.
+  AOSP cats **every** `*.dtb` in this directory into vendor_boot, so no
+  other `.dtb` (an overlay built as `.dtb`, a 4.19 dtb) may ever sit here.
+- `dtbo.img`: `mt6893-chopin-overlay.dtbo` from the same build, packed
+  after the build (the klee rules have no dtbo step):
+  `mkdtimg create dtbo.img --page_size=2048 mt6893-chopin-overlay.dtbo --id=0`
+  (same layout as stock: DT table v0, page 2048, one entry, id 0).
+  `pack-dtb.sh` here records this step and the checks below; it has not
+  been run.
+
+**Never use the stock / 4.19 dtbo.img (repo root) with a 6.12 base dtb.**
+29 of its 60 `__fixups__` labels do not exist in the 6.12 mt6893.dtsi
+(docs/2026-12-02-lk-boot-audit.md), and what LK does when an overlay apply
+fails is UNVERIFIED. The root `dtbo.img` is byte-identical to stock.
+
+Post-build checks (all in `pack-dtb.sh`):
+1. `mt6893.dtb` has a `/__symbols__` node.
+2. Dry apply: `fdtoverlay -i mt6893.dtb -o merged.dtb mt6893-chopin-overlay.dtbo`
+   succeeds (catches overlay labels missing in the base before LK does).
+3. Size: `mt6893.dtb` + the dtbo entry <= 524288 bytes (stock LK checks
+   main_dtb_size + dtbo_size against its 512 KiB merged maximum).
+4. FDT magic `d00dfeed` on mt6893.dtb and on the dtbo entry; dtbo.img header
+   magic `d7b7ab1e`, 1 entry, id 0, page 2048.
+5. After the ROM build: `unpack_bootimg` on vendor_boot shows the dtb with
+   magic `d00dfeed` (raw FDT, which this LK accepts).
 
 ## How the lists were made
 
