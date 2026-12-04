@@ -55,7 +55,6 @@ clk-mt6893-pg.ko
 clk-fmeter-mt6893.ko
 mtk-scpsys.ko
 mtk-scpsys-mt6893.ko
-mtk-scpsys-bringup.ko
 pd-chk-mt6893.ko
 mt6885_dcm.ko
 mtk_dcm.ko

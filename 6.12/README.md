@@ -58,9 +58,11 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
    somewhere in mgk_64.bzl / a BUILD.bazel / modules.bzl, not that mt6893
    packages it. Not found anywhere in 6.12 (lyriq 6.6 names, kept as they are
    until a build shows the real ones):
-   - vendor_ramdisk: pinctrl-mt6885 (6.12 mt6893 uses pinctrl-mt6893),
-     mtk-scpsys-mt6893, device-apc-mt6893, cmdq-platform-mt6893,
-     ledtrig-backlight-drm
+   - vendor_ramdisk: device-apc-mt6893, cmdq-platform-mt6893,
+     ledtrig-backlight-drm. (pinctrl-mt6885 and mtk-scpsys-mt6893 are
+     resolved: kdm 597f6a8d2090 packages them for mt6893, Hark decision
+     2026-12-04; the old "6.12 mt6893 uses pinctrl-mt6893" note was based on
+     a dangling label.)
    - vendor_dlkm: mali_kbase/mali_mgm/mali_prot_alloc _mt6893_r49 (Mali r49p1
      glue not in 6.12), fmradio_drv_connac2x, bt_drv_6893, gz_* (6 GenieZone
      modules), snd-soc-mt6885-afe,
@@ -80,8 +82,12 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
      drm_display_helper, reboot-mode, syscon-reboot-mode, cfg80211,
      mac80211, snd-soc-mt6359, v4l2-flash-led-class.
    - only in a commented-out mgk_64.bzl line: mtk_cm_mgr_mt6893
-   - all clk-mt6893-* platform entries in 6.12 mgk_64.bzl are commented out
-     (red flag from the MT6360 kleaf audit); the list entries stay.
+   - resolved 2026-12-04 (Hark decision, kdm 597f6a8d2090): the clk-mt6893
+     DDK entries (clk-mt6893, -pg, 27 subsys, clk-chk/dbg/fmeter, pd-chk)
+     and mtk-scpsys-mt6893 are packaged again in the mt6893 block of
+     mgk_64.bzl; mtk-scpsys-bringup was dropped from both vendor_ramdisk
+     lists (MTK does not build it for mt6893 and no mt6893 DT node matches
+     it). See docs/2026-12-03-clk-mt6893-audit-6.12.md.
 2. **cs35l41:** CONFIG_SND_SOC_CS35L41_I2C is not set in any 6.12 config and
    no kleaf list packages it; the stock DT node still uses downstream
    properties. Machine-driver link and DSP firmware load UNVERIFIED.
