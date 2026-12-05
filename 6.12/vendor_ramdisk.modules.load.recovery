@@ -63,7 +63,12 @@ mtk_disp_notify.ko
 mtk-uart-apdma.ko
 emi.ko
 emi-mpu.ko
-emi-dummy.ko
+# chopin: emi-dummy is gone on 6.12: MTK deleted emi_legacy/emi-dummy.c in
+# 7192a90aa8fb ("emi: transfer emi-legacy related drivers to ddk"). Its three
+# exports (smpu_clear_md_violation, mtk_smpu_isr_hook_register,
+# mtk_smpu_md_handling_register, used by eccci) now come from the real smpu.ko
+# (drivers/memory/mediatek:smpu, common DDK list) (Hark decision 2026-12-05).
+smpu.ko
 8250_mtk.ko
 phy-mtk-tphy.ko
 mtk-pmic-wrap.ko
