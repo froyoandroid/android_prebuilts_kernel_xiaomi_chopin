@@ -74,7 +74,7 @@ emi-mpu.ko
 # chopin: emi-dummy is gone on 6.12: MTK deleted emi_legacy/emi-dummy.c in
 # 7192a90aa8fb ("emi: transfer emi-legacy related drivers to ddk"). Its three
 # exports (smpu_clear_md_violation, mtk_smpu_isr_hook_register,
-# mtk_smpu_md_handling_register, used by eccci) now come from the real smpu.ko
+# mtk_smpu_md_handling_register, used by eccci) now come from the real smpu module
 # (drivers/memory/mediatek:smpu, common DDK list) (Hark decision 2026-12-05).
 smpu.ko
 devmpu.ko
@@ -151,9 +151,8 @@ leds-mtk-pwm.ko
 # TODO(port, rule 7): ledtrig-backlight-drm (4.19 CONFIG_LEDS_TRIGGER_BACKLIGHT_DRM=y)
 # has no 6.12 source in kernel-6.12, kernel_device_modules-6.12 or
 # kernel_modules-6.12; lyriq 6.6 carries drivers/leds/trigger/ledtrig-backlight-drm.c
-# (mtk_disp_notify based). Re-enable this line once it is ported as a DDK module
-# (Hark decision 2026-12-05).
-# ledtrig-backlight-drm.ko
+# (mtk_disp_notify based). Add the ledtrig-backlight-drm module here once it is
+# ported as a DDK module (Hark decision 2026-12-05).
 mtk-mml.ko
 mtk_sync.ko
 mtk_panel_ext.ko

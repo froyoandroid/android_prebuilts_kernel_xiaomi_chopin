@@ -124,7 +124,7 @@ mtk_ioctl_powerhal.ko
 # list, packaged for mt6893; audit 2026-12-03).
 # irq_monitor: fpsgo_v8 only calls irq_log_store(), which mtk_irq_mon.h stubs
 # out unless CONFIG_MTK_IRQ_MONITOR (eng/userdebug only), so user builds load
-# fpsgo_v8 without it. On eng/userdebug kernels add irq_monitor.ko before it
+# fpsgo_v8 without it. On eng/userdebug kernels add the irq_monitor module before it
 # (Hark decision 2026-12-03, docs/2026-12-03-hark-decisions-kernel.md item 7).
 cpuqos_v3.ko
 # mtk_perf_ioctl_magt is not loaded: MTK's mt6893_overlay.config leaves
