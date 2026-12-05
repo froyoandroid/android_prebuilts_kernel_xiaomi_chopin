@@ -169,6 +169,10 @@ leds-mt6360.ko
 # chopin: MT6360 debugfs (CONFIG_MT6360_DBG=m); extdev_io_class is its ko_dep
 extdev_io_class.ko
 mt6360-dbg.ko
+# chopin: CMQoS = legacy v1 cm_mgr, make-built for mt6893 (kdm ee977264e22e,
+# Hark decision 2026-12-05): mtk_cm_mgr (cm_mgr_legacy_v1 common) before the
+# mt6893 platform driver. Needs sspm, mtk_tinysys_ipi (above) and mtk-dvfsrc,
+# mtk_dramc, mtk_disp_notify (vendor_ramdisk) loaded first.
 mtk_cm_mgr.ko
 mtk_cm_mgr_mt6893.ko
 mtk-vcu.ko

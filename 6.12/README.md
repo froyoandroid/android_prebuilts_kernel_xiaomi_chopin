@@ -118,7 +118,13 @@ Comment lines (`#`) are allowed; BoardConfig.mk keeps only words ending in
      kfifo_buf, industrialio-triggered-buffer, drm_dma_helper,
      drm_display_helper, reboot-mode, syscon-reboot-mode, cfg80211,
      mac80211, snd-soc-mt6359, v4l2-flash-led-class.
-   - only in a commented-out mgk_64.bzl line: mtk_cm_mgr_mt6893
+   - resolved 2026-12-05 (Hark decision, P1c, kdm f3a646a58653 + ee977264e22e):
+     mtk_cm_mgr + mtk_cm_mgr_mt6893 are the legacy v1 CMQoS pair, built by
+     make for mt6893 only (mtk_cm_mgr_common.c uses the make-built sspm v2
+     IPI, which a DDK module cannot link); the new-gen cm_mgr DDK module of
+     the same name is no longer built for mt6893. camera_fdvt_isp51 and
+     camera_rsc_isp6s are now mapped to mt6893 (kdm fbac0849463a). See
+     docs/2026-12-05-cm-mgr-p1c-6.12.md.
    - resolved 2026-12-04 (Hark decision, kdm 597f6a8d2090): the clk-mt6893
      DDK entries (clk-mt6893, -pg, 27 subsys, clk-chk/dbg/fmeter, pd-chk)
      and mtk-scpsys-mt6893 are packaged again in the mt6893 block of
