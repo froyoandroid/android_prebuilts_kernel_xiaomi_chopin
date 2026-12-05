@@ -120,14 +120,19 @@ mtk_ioctl_powerhal.ko
 # chopin: fpsgo is fpsgo_v8 on 6.12 (lyriq 6.6 had only fpsgo_v3, built as
 # mtk_fpsgo); v8 is the one fpsgo_cus and mtk_perf_ioctl_magt build against.
 # Links against DRM v2 mediatek-drm (frye, 2026-12-03).
-# ko_deps of fpsgo_v8 not loaded elsewhere: cpuqos_v3 and mtk_perf_ioctl_magt
-# (mgk_64.bzl common kleaf list, packaged for mt6893; audit 2026-12-03).
+# ko_dep of fpsgo_v8 not loaded elsewhere: cpuqos_v3 (mgk_64.bzl common kleaf
+# list, packaged for mt6893; audit 2026-12-03).
 # irq_monitor: fpsgo_v8 only calls irq_log_store(), which mtk_irq_mon.h stubs
 # out unless CONFIG_MTK_IRQ_MONITOR (eng/userdebug only), so user builds load
 # fpsgo_v8 without it. On eng/userdebug kernels add irq_monitor.ko before it
 # (Hark decision 2026-12-03, docs/2026-12-03-hark-decisions-kernel.md item 7).
 cpuqos_v3.ko
-mtk_perf_ioctl_magt.ko
+# mtk_perf_ioctl_magt is not loaded: MTK's mt6893_overlay.config leaves
+# CONFIG_MTK_PERF_IOCTL_MAGT unset and the mt6893 block removes its label
+# (f074d9977372); fpsgo_v8 only touches the magt2fpsgo_* hooks under
+# IS_ENABLED(CONFIG_MTK_PERF_IOCTL_MAGT), so it has no symbol dependency; lyriq 6.6
+# (mt6893) does not load it either, and stock 4.14 / 4.19 chopin have no MAGT
+# (Hark decision 2026-12-05).
 mtk_fpsgo_v8.ko
 frs.ko
 adsp.ko
